@@ -6,7 +6,6 @@
  * @version 1.0.0
  */
 
-// دریافت پارامترها
 $redirect_url = $redirect_url ?? '/dashboard';
 $theme = $theme ?? 'light';
 $show_terms = $show_terms ?? true;
@@ -15,7 +14,6 @@ $form_title = $form_title ?? 'ثبت‌نام در سیستم';
 $submit_text = $submit_text ?? 'ثبت‌نام';
 $show_login_link = $show_login_link ?? true;
 
-// دریافت فیلدهای فرم از دیتابیس
 global $db;
 try {
     $stmt = $db->prepare("
@@ -29,7 +27,6 @@ try {
     $formFields = [];
 }
 
-// تنظیمات افزونه
 $requireEmailVerification = getSetting('um_require_email_verification', true);
 $allowRegistration = getSetting('um_allow_registration', true);
 
@@ -39,7 +36,7 @@ if (!$allowRegistration) {
 }
 ?>
 
-<div class="central-widget user-register-widget" data-theme="<?php echo htmlspecialchars($theme); ?>">
+<div class="user-register-widget" data-theme="<?php echo htmlspecialchars($theme); ?>">
     <div class="register-container">
         <div class="register-header">
             <div class="register-logo">
@@ -56,7 +53,7 @@ if (!$allowRegistration) {
         </div>
 
         <div class="register-form-container">
-            <form id="centralRegisterForm" data-central-widget="register" data-redirect-url="<?php echo htmlspecialchars($redirect_url); ?>">
+            <form id="centralRegisterForm" data-redirect-url="<?php echo htmlspecialchars($redirect_url); ?>">
                 
                 <?php foreach ($formFields as $field): ?>
                     <?php
@@ -109,7 +106,6 @@ if (!$allowRegistration) {
                                 <?php if (isset($validationRules['pattern'])): ?>
                                     pattern="<?php echo htmlspecialchars($validationRules['pattern']); ?>"
                                 <?php endif; ?>
-                                data-validation='<?php echo json_encode($validationRules, JSON_UNESCAPED_UNICODE); ?>'
                             >
                             <?php break; 
                             
@@ -125,7 +121,6 @@ if (!$allowRegistration) {
                                     <?php if (isset($validationRules['min_length'])): ?>
                                         minlength="<?php echo $validationRules['min_length']; ?>"
                                     <?php endif; ?>
-                                    data-validation='<?php echo json_encode($validationRules, JSON_UNESCAPED_UNICODE); ?>'
                                 >
                                 <button type="button" class="btn-toggle-password" tabindex="-1">
                                     <i class="fas fa-eye"></i>
@@ -150,7 +145,6 @@ if (!$allowRegistration) {
                                 <?php if (isset($validationRules['max_length'])): ?>
                                     maxlength="<?php echo $validationRules['max_length']; ?>"
                                 <?php endif; ?>
-                                data-validation='<?php echo json_encode($validationRules, JSON_UNESCAPED_UNICODE); ?>'
                             ></textarea>
                             <?php break; 
                             
@@ -160,7 +154,6 @@ if (!$allowRegistration) {
                                 id="<?php echo $fieldName; ?>"
                                 name="<?php echo $fieldName; ?>"
                                 <?php echo $isRequired ? 'required' : ''; ?>
-                                data-validation='<?php echo json_encode($validationRules, JSON_UNESCAPED_UNICODE); ?>'
                             >
                                 <option value="">انتخاب کنید...</option>
                                 <?php if ($fieldOptions): ?>
@@ -182,7 +175,6 @@ if (!$allowRegistration) {
                                     name="<?php echo $fieldName; ?>"
                                     value="1"
                                     <?php echo $isRequired ? 'required' : ''; ?>
-                                    data-validation='<?php echo json_encode($validationRules, JSON_UNESCAPED_UNICODE); ?>'
                                 >
                                 <label for="<?php echo $fieldName; ?>" class="form-check-label">
                                     <?php echo htmlspecialchars($fieldLabel); ?>
@@ -224,7 +216,6 @@ if (!$allowRegistration) {
                     </div>
                 <?php endforeach; ?>
 
-                <!-- دکمه ثبت‌نام -->
                 <div class="form-group">
                     <button type="submit" class="btn btn-primary btn-register w-100">
                         <span class="btn-text"><?php echo htmlspecialchars($submit_text); ?></span>
@@ -235,7 +226,6 @@ if (!$allowRegistration) {
                 </div>
 
                 <?php if ($show_social_login): ?>
-                <!-- ورود با شبکه‌های اجتماعی -->
                 <div class="social-divider">
                     <span>یا ثبت‌نام با</span>
                 </div>
@@ -253,11 +243,10 @@ if (!$allowRegistration) {
                 <?php endif; ?>
 
                 <?php if ($show_login_link): ?>
-                <!-- لینک ورود -->
                 <div class="register-footer">
                     <p class="text-center">
                         قبلاً عضو شده‌اید؟ 
-                        <a href="#" class="login-link" onclick="getViewFromCentral('user-management', 'login').then(html => this.closest('.central-widget').outerHTML = html)">
+                        <a href="#" class="login-link" onclick="getViewFromCentral('user-management', 'user').then(html => this.closest('.user-register-widget').outerHTML = html)">
                             وارد شوید
                         </a>
                     </p>
@@ -269,13 +258,12 @@ if (!$allowRegistration) {
 </div>
 
 <?php if ($show_terms): ?>
-<!-- مودال قوانین و مقررات -->
-<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+<div class="modal fade" id="termsModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="termsModalLabel">قوانین و مقررات</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title">قوانین و مقررات</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="terms-content">
@@ -305,42 +293,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('centralRegisterForm');
     if (!form) return;
 
-    // اعتبارسنجی فیلدها
-    const validators = {
-        email: (value) => {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            return emailRegex.test(value) ? null : 'فرمت ایمیل نامعتبر است';
-        },
-        
-        password: (value, rules) => {
-            if (rules.min_length && value.length < rules.min_length) {
-                return `رمز عبور باید حداقل ${rules.min_length} کاراکتر باشد`;
-            }
-            if (rules.strength === 'medium' && !isPasswordMedium(value)) {
-                return 'رمز عبور باید شامل حروف و اعداد باشد';
-            }
-            return null;
-        },
-        
-        password_confirm: (value) => {
-            const password = form.querySelector('[name="password"]').value;
-            return value === password ? null : 'تکرار رمز عبور مطابقت ندارد';
-        },
-        
-        phone: (value, rules) => {
-            if (rules.pattern && value) {
-                const regex = new RegExp(rules.pattern);
-                return regex.test(value) ? null : 'فرمت شماره تلفن نامعتبر است';
-            }
-            return null;
-        }
-    };
-
-    // رویداد ثبت‌نام
     form.addEventListener('submit', function(e) {
         e.preventDefault();
         
-        // نمایش loading
         const submitBtn = form.querySelector('.btn-register');
         const btnText = submitBtn.querySelector('.btn-text');
         const btnSpinner = submitBtn.querySelector('.btn-spinner');
@@ -349,7 +304,6 @@ document.addEventListener('DOMContentLoaded', function() {
         btnSpinner.style.display = 'inline-block';
         submitBtn.disabled = true;
 
-        // جمع‌آوری داده‌ها
         const formData = new FormData(form);
         const data = {};
         const customFields = {};
@@ -366,16 +320,14 @@ document.addEventListener('DOMContentLoaded', function() {
             data.custom_fields = customFields;
         }
 
-        // ارسال درخواست
         callCentralAPI('user-management', 'register', data)
             .then(response => {
                 if (response.success) {
                     showAlert('success', response.message);
                     
                     if (response.data.verification_required) {
-                        showAlert('info', 'لطفاً ایمیل خود را بررسی کرده و لینک تایید را کلیک کنید', 10000);
+                        showAlert('info', 'لطفاً ایمیل خود را بررسی کرده و لینک تایید را کلیک کنید');
                     } else {
-                        // انتقال به صفحه مقصد
                         const redirectUrl = form.dataset.redirectUrl || '/dashboard';
                         setTimeout(() => {
                             window.location.href = redirectUrl;
@@ -386,18 +338,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             })
             .catch(error => {
-                console.error('Registration error:', error);
                 showAlert('error', 'خطای داخلی سرور. لطفاً دوباره تلاش کنید');
             })
             .finally(() => {
-                // بازگرداندن دکمه به حالت عادی
                 btnText.style.display = 'inline-block';
                 btnSpinner.style.display = 'none';
                 submitBtn.disabled = false;
             });
     });
 
-    // اعتبارسنجی real-time
     form.querySelectorAll('input, select, textarea').forEach(field => {
         field.addEventListener('blur', function() {
             validateField(this);
@@ -411,18 +360,19 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // تابع اعتبارسنجی فیلد
     function validateField(field) {
         const value = field.value.trim();
-        const rules = JSON.parse(field.dataset.validation || '{}');
-        const validator = validators[field.name];
-        
         let error = null;
         
         if (field.required && !value) {
             error = 'این فیلد الزامی است';
-        } else if (validator && value) {
-            error = validator(value, rules);
+        } else if (field.type === 'email' && value && !isValidEmail(value)) {
+            error = 'فرمت ایمیل نامعتبر است';
+        } else if (field.name === 'password_confirm') {
+            const password = form.querySelector('[name="password"]').value;
+            if (value !== password) {
+                error = 'تکرار رمز عبور مطابقت ندارد';
+            }
         }
         
         if (error) {
@@ -434,7 +384,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // نمایش خطای فیلد
     function showFieldError(field, message) {
         field.classList.add('is-invalid');
         const feedback = field.closest('.form-group').querySelector('.invalid-feedback');
@@ -443,7 +392,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // پاک کردن خطای فیلد
     function clearFieldError(field) {
         field.classList.remove('is-invalid');
         const feedback = field.closest('.form-group').querySelector('.invalid-feedback');
@@ -452,14 +400,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // بررسی قدرت رمز عبور
-    function isPasswordMedium(password) {
-        const hasLetter = /[a-zA-Z]/.test(password);
-        const hasNumber = /\d/.test(password);
-        return hasLetter && hasNumber;
+    function isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
     }
 
-    // بروزرسانی نشانگر قدرت رمز
     function updatePasswordStrength(password) {
         const strengthMeter = form.querySelector('.password-strength-meter');
         if (!strengthMeter) return;
@@ -500,7 +445,6 @@ document.addEventListener('DOMContentLoaded', function() {
         strengthText.textContent = text;
     }
 
-    // نمایش/مخفی کردن رمز عبور
     document.querySelectorAll('.btn-toggle-password').forEach(btn => {
         btn.addEventListener('click', function() {
             const passwordField = this.parentElement.querySelector('input[type="password"], input[type="text"]');
@@ -517,320 +461,17 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+
+    function showAlert(type, message) {
+        const alertClass = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-danger' : 'alert-info';
+        const alertHTML = `<div class="alert ${alertClass} alert-dismissible fade show">
+            <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation-triangle' : 'info'}-circle"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+        
+        const container = document.querySelector('.register-form-container');
+        container.insertAdjacentHTML('afterbegin', alertHTML);
+    }
 });
 </script>
-
-<style>
-.user-register-widget {
-    max-width: 500px;
-    margin: 0 auto;
-    font-family: 'IRANSans', -apple-system, BlinkMacSystemFont, sans-serif;
-    direction: rtl;
-}
-
-.register-container {
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-}
-
-.register-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 2rem;
-    text-align: center;
-}
-
-.register-logo {
-    width: 60px;
-    height: 60px;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 1rem;
-    font-size: 1.5rem;
-}
-
-.register-title {
-    margin: 0 0 0.5rem;
-    font-size: 1.5rem;
-    font-weight: 600;
-}
-
-.register-subtitle {
-    margin: 0;
-    opacity: 0.9;
-    font-size: 0.95rem;
-}
-
-.register-form-container {
-    padding: 2rem;
-}
-
-.form-group {
-    margin-bottom: 1.5rem;
-}
-
-.form-label {
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-    display: block;
-    color: #374151;
-}
-
-.required-asterisk {
-    color: #dc3545;
-    margin-right: 3px;
-}
-
-.form-control, .form-select {
-    border: 2px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    width: 100%;
-}
-
-.form-control:focus, .form-select:focus {
-    border-color: #667eea;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    outline: none;
-}
-
-.form-control.is-invalid {
-    border-color: #dc3545;
-}
-
-.invalid-feedback {
-    color: #dc3545;
-    font-size: 0.875rem;
-    margin-top: 0.25rem;
-    display: block;
-}
-
-.password-field-wrapper {
-    position: relative;
-}
-
-.btn-toggle-password {
-    position: absolute;
-    left: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: #6b7280;
-    cursor: pointer;
-    padding: 0.25rem;
-    border-radius: 4px;
-    transition: color 0.2s;
-}
-
-.btn-toggle-password:hover {
-    color: #374151;
-}
-
-.password-strength-meter {
-    margin-top: 0.5rem;
-}
-
-.strength-bar {
-    height: 4px;
-    background-color: #e5e7eb;
-    border-radius: 2px;
-    transition: all 0.3s ease;
-    width: 0%;
-}
-
-.strength-text {
-    font-size: 0.875rem;
-    margin-top: 0.25rem;
-    color: #6b7280;
-}
-
-.form-check {
-    margin-bottom: 0.5rem;
-}
-
-.form-check-input {
-    margin-left: 0.5rem;
-}
-
-.terms-link {
-    color: #667eea;
-    text-decoration: none;
-}
-
-.terms-link:hover {
-    text-decoration: underline;
-}
-
-.btn-register {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
-    border-radius: 8px;
-    padding: 0.875rem 2rem;
-    font-size: 1rem;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    position: relative;
-}
-
-.btn-register:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-}
-
-.btn-register:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
-.social-divider {
-    text-align: center;
-    margin: 1.5rem 0;
-    position: relative;
-    color: #6b7280;
-}
-
-.social-divider::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: #e5e7eb;
-    z-index: 1;
-}
-
-.social-divider span {
-    background: white;
-    padding: 0 1rem;
-    position: relative;
-    z-index: 2;
-}
-
-.social-login-buttons {
-    display: flex;
-    gap: 1rem;
-}
-
-.btn-social {
-    flex: 1;
-    padding: 0.75rem;
-    border-radius: 8px;
-    border: 2px solid #e5e7eb;
-    background: white;
-    color: #374151;
-    font-weight: 500;
-    transition: all 0.3s ease;
-}
-
-.btn-social:hover {
-    border-color: #d1d5db;
-    transform: translateY(-1px);
-}
-
-.btn-social i {
-    margin-left: 0.5rem;
-}
-
-.register-footer {
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid #e5e7eb;
-}
-
-.login-link {
-    color: #667eea;
-    text-decoration: none;
-    font-weight: 500;
-}
-
-.login-link:hover {
-    text-decoration: underline;
-}
-
-/* تم تاریک */
-.user-register-widget[data-theme="dark"] {
-    color: #e5e7eb;
-}
-
-.user-register-widget[data-theme="dark"] .register-container {
-    background: #1f2937;
-}
-
-.user-register-widget[data-theme="dark"] .form-control,
-.user-register-widget[data-theme="dark"] .form-select {
-    background: #374151;
-    border-color: #4b5563;
-    color: #e5e7eb;
-}
-
-.user-register-widget[data-theme="dark"] .form-control:focus,
-.user-register-widget[data-theme="dark"] .form-select:focus {
-    border-color: #667eea;
-    background: #374151;
-}
-
-.user-register-widget[data-theme="dark"] .social-divider span {
-    background: #1f2937;
-}
-
-.user-register-widget[data-theme="dark"] .btn-social {
-    background: #374151;
-    border-color: #4b5563;
-    color: #e5e7eb;
-}
-
-/* ریسپانسیو */
-@media (max-width: 576px) {
-    .user-register-widget {
-        margin: 1rem;
-    }
-    
-    .register-header {
-        padding: 1.5rem;
-    }
-    
-    .register-form-container {
-        padding: 1.5rem;
-    }
-    
-    .social-login-buttons {
-        flex-direction: column;
-    }
-}
-
-/* انیمیشن‌ها */
-@keyframes slideInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.register-container {
-    animation: slideInUp 0.5s ease-out;
-}
-
-.form-group {
-    animation: slideInUp 0.5s ease-out;
-    animation-fill-mode: both;
-}
-
-.form-group:nth-child(1) { animation-delay: 0.1s; }
-.form-group:nth-child(2) { animation-delay: 0.2s; }
-.form-group:nth-child(3) { animation-delay: 0.3s; }
-.form-group:nth-child(4) { animation-delay: 0.4s; }
-.form-group:nth-child(5) { animation-delay: 0.5s; }
-</style>

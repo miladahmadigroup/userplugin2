@@ -1,0 +1,336 @@
+{
+  "plugin": {
+    "name": "user-management",
+    "display_name": "مدیریت کاربران",
+    "version": "1.0.0",
+    "description": "سیستم کامل مدیریت کاربران شامل ثبت‌نام، ورود، مدیریت نقش‌ها، آمار و گزارشات",
+    "author": "Central App System",
+    "features": [
+      "مدیریت کامل کاربران (CRUD)",
+      "سیستم نقش‌ها و دسترسی‌ها",
+      "تایید ایمیل و بازیابی رمز",
+      "محدودیت تلاش‌های ورود",
+      "آمار و گزارشات تفصیلی",
+      "فرم ساز پیشرفته",
+      "شخصی‌سازی ویوها",
+      "لاگ فعالیت‌ها"
+    ]
+  },
+  "api_endpoints": [
+    {
+      "name": "register",
+      "method": "POST",
+      "path": "/api/plugins/user-management/register",
+      "description": "ثبت‌نام کاربر جدید",
+      "parameters": {
+        "required": [
+          {
+            "name": "email",
+            "type": "string",
+            "description": "آدرس ایمیل"
+          },
+          {
+            "name": "password",
+            "type": "string",
+            "description": "رمز عبور"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "نام کاربر"
+          }
+        ],
+        "optional": [
+          {
+            "name": "phone",
+            "type": "string",
+            "description": "شماره تلفن"
+          },
+          {
+            "name": "custom_fields",
+            "type": "object",
+            "description": "فیلدهای سفارشی"
+          }
+        ]
+      },
+      "response": {
+        "success": true,
+        "message": "ثبت‌نام موفق",
+        "data": {
+          "user_id": 123,
+          "verification_required": true
+        }
+      },
+      "example_request": "callCentralAPI('user-management', 'register', {email: 'user@example.com', password: '123456', name: 'نام کاربر'})"
+    },
+    {
+      "name": "login",
+      "method": "POST",
+      "path": "/api/plugins/user-management/login",
+      "description": "ورود کاربر به سیستم",
+      "parameters": {
+        "required": [
+          {
+            "name": "email",
+            "type": "string",
+            "description": "آدرس ایمیل"
+          },
+          {
+            "name": "password",
+            "type": "string",
+            "description": "رمز عبور"
+          }
+        ],
+        "optional": [
+          {
+            "name": "remember_me",
+            "type": "boolean",
+            "description": "مرا به خاطر بسپار"
+          }
+        ]
+      },
+      "response": {
+        "success": true,
+        "message": "ورود موفق",
+        "data": {
+          "user": "user_object",
+          "token": "jwt_token",
+          "expires_at": "timestamp"
+        }
+      },
+      "example_request": "callCentralAPI('user-management', 'login', {email: 'user@example.com', password: '123456'})"
+    },
+    {
+      "name": "profile",
+      "method": "GET",
+      "path": "/api/plugins/user-management/profile",
+      "description": "دریافت اطلاعات پروفایل کاربر",
+      "authentication": "required",
+      "response": {
+        "success": true,
+        "data": {
+          "user": "user_profile_object"
+        }
+      },
+      "example_request": "callCentralAPI('user-management', 'profile', {}, 'user_token')"
+    },
+    {
+      "name": "get-users",
+      "method": "GET",
+      "path": "/api/plugins/user-management/get-users",
+      "description": "دریافت لیست کاربران (فقط ادمین)",
+      "authentication": "admin_required",
+      "parameters": {
+        "optional": [
+          {
+            "name": "page",
+            "type": "integer",
+            "description": "شماره صفحه"
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "description": "تعداد نتایج در هر صفحه"
+          },
+          {
+            "name": "search",
+            "type": "string",
+            "description": "جستجو در نام و ایمیل"
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "description": "فیلتر بر اساس نقش"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "description": "فیلتر بر اساس وضعیت"
+          }
+        ]
+      },
+      "example_request": "callCentralAPI('user-management', 'get-users', {page: 1, limit: 20, search: 'احمد'})"
+    },
+    {
+      "name": "get-user-stats",
+      "method": "GET",
+      "path": "/api/plugins/user-management/get-user-stats",
+      "description": "دریافت آمار کاربران",
+      "authentication": "admin_required",
+      "response": {
+        "success": true,
+        "data": {
+          "total_users": 1250,
+          "active_users": 1100,
+          "new_registrations_today": 15,
+          "new_registrations_this_month": 450,
+          "login_attempts_today": 2340
+        }
+      },
+      "example_request": "callCentralAPI('user-management', 'get-user-stats')"
+    }
+  ],
+  "views": [
+    {
+      "name": "register",
+      "description": "فرم ثبت‌نام کاربر",
+      "parameters": [
+        {
+          "name": "redirect_url",
+          "type": "string",
+          "description": "آدرس انتقال پس از ثبت‌نام",
+          "default": "/dashboard"
+        },
+        {
+          "name": "theme",
+          "type": "string",
+          "description": "تم ظاهری (light/dark)",
+          "default": "light"
+        },
+        {
+          "name": "show_terms",
+          "type": "boolean",
+          "description": "نمایش قوانین و مقررات",
+          "default": true
+        }
+      ],
+      "usage_example": "getViewFromCentral('user-management', 'register', {redirect_url: '/welcome', theme: 'dark'})"
+    },
+    {
+      "name": "login",
+      "description": "فرم ورود کاربر",
+      "parameters": [
+        {
+          "name": "redirect_url",
+          "type": "string",
+          "description": "آدرس انتقال پس از ورود",
+          "default": "/dashboard"
+        },
+        {
+          "name": "theme",
+          "type": "string",
+          "description": "تم ظاهری",
+          "default": "light"
+        },
+        {
+          "name": "show_register_link",
+          "type": "boolean",
+          "description": "نمایش لینک ثبت‌نام",
+          "default": true
+        }
+      ],
+      "usage_example": "getViewFromCentral('user-management', 'login', {redirect_url: '/admin'})"
+    },
+    {
+      "name": "profile",
+      "description": "پنل کاربری و ویرایش پروفایل",
+      "parameters": [
+        {
+          "name": "show_avatar",
+          "type": "boolean",
+          "description": "نمایش آواتار",
+          "default": true
+        },
+        {
+          "name": "editable_fields",
+          "type": "array",
+          "description": "فیلدهای قابل ویرایش",
+          "default": ["name", "phone", "bio"]
+        }
+      ],
+      "usage_example": "getViewFromCentral('user-management', 'profile', {show_avatar: true})"
+    }
+  ],
+  "admin_pages": [
+    {
+      "name": "users",
+      "title": "مدیریت کاربران",
+      "description": "لیست، جستجو، ویرایش و حذف کاربران",
+      "url": "/admin/plugins/user-management/users",
+      "icon": "fas fa-users"
+    },
+    {
+      "name": "roles",
+      "title": "نقش‌ها و دسترسی‌ها",
+      "description": "مدیریت نقش‌های کاربری",
+      "url": "/admin/plugins/user-management/roles",
+      "icon": "fas fa-user-tag"
+    },
+    {
+      "name": "form-builder",
+      "title": "فرم ساز",
+      "description": "ایجاد و ویرایش فیلدهای فرم‌ها",
+      "url": "/admin/plugins/user-management/form-builder",
+      "icon": "fas fa-wpforms"
+    },
+    {
+      "name": "statistics",
+      "title": "آمار و گزارشات",
+      "description": "آمار کاربران و فعالیت‌ها",
+      "url": "/admin/plugins/user-management/statistics",
+      "icon": "fas fa-chart-bar"
+    }
+  ],
+  "hooks": [
+    {
+      "name": "user_registered",
+      "description": "هنگام ثبت‌نام کاربر جدید",
+      "parameters": ["user_data"],
+      "example": "add_action('user_registered', function($user) { sendWelcomeEmail($user['email']); });"
+    },
+    {
+      "name": "user_login",
+      "description": "هنگام ورود موفق کاربر",
+      "parameters": ["user_data"],
+      "example": "add_action('user_login', function($user) { logUserActivity($user['id'], 'login'); });"
+    },
+    {
+      "name": "login_attempt_failed",
+      "description": "هنگام شکست در ورود",
+      "parameters": ["email", "ip_address"],
+      "example": "add_action('login_attempt_failed', function($email, $ip) { logFailedAttempt($email, $ip); });"
+    }
+  ],
+  "database_tables": [
+    {
+      "name": "um_users",
+      "description": "جدول اصلی کاربران",
+      "fields": ["id", "email", "password", "name", "status", "email_verified", "created_at", "updated_at"]
+    },
+    {
+      "name": "um_user_meta",
+      "description": "فیلدهای اضافی کاربران",
+      "fields": ["id", "user_id", "meta_key", "meta_value"]
+    },
+    {
+      "name": "um_roles",
+      "description": "نقش‌های کاربری",
+      "fields": ["id", "name", "display_name", "capabilities", "created_at"]
+    },
+    {
+      "name": "um_login_attempts",
+      "description": "تلاش‌های ورود ناموفق",
+      "fields": ["id", "email", "ip_address", "attempts", "locked_until", "created_at"]
+    }
+  ],
+  "setup": {
+    "installation": [
+      "فایل‌های افزونه را در پوشه plugins/user-management کپی کنید",
+      "از طریق پنل مدیریت، افزونه را نصب و فعال کنید",
+      "تنظیمات اولیه را از بخش تنظیمات افزونه انجام دهید",
+      "فیلدهای فرم‌ها را از فرم ساز تنظیم کنید"
+    ],
+    "configuration": [
+      "تنظیم ایمیل SMTP برای ارسال ایمیل‌های تایید",
+      "تعریف نقش‌های مورد نیاز",
+      "تنظیم محدودیت‌های امنیتی",
+      "شخصی‌سازی ویوها"
+    ]
+  },
+  "examples": {
+    "client_integration": {
+      "html": "<!-- در صفحه ثبت‌نام -->\n<div id=\"register-form\"></div>\n<script>\ngetViewFromCentral('user-management', 'register', {\n  redirect_url: '/welcome',\n  theme: 'dark'\n}).then(html => {\n  document.getElementById('register-form').innerHTML = html;\n});\n</script>",
+      "api_call": "// ثبت‌نام کاربر\ncallCentralAPI('user-management', 'register', {\n  email: 'user@example.com',\n  password: 'securepassword',\n  name: 'نام کاربر',\n  phone: '09123456789'\n}).then(response => {\n  if (response.success) {\n    alert('ثبت‌نام موفق بود');\n    if (response.data.verification_required) {\n      alert('لطفاً ایمیل خود را تایید کنید');\n    }\n  }\n});"
+    }
+  }
+}
